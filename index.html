@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TekSolvent HRMS — Login</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:14px;background:#fff;color:#000}
+a{cursor:pointer;text-decoration:none}
+ul{list-style:none;margin:0;padding:0}
+p{margin:0}
+button{font-family:inherit;cursor:pointer}
+
+/* ── LOGIN PAGE ── exact SignInStyles.css ─────────────────────── */
+.login-container{display:grid;grid-template-columns:2fr 1fr;height:100vh;width:100%}
+.login-illustration{display:flex;align-items:center;justify-content:center;padding:20px;background-color:#f0f2f5;box-shadow:-5px 4px 30px 0px #00000040}
+.login-illustration svg{width:70%;height:auto}
+.login-form{padding:40px;display:flex;flex-direction:column;justify-content:center}
+.logo-container{display:flex;flex-direction:row;align-items:center;justify-content:center;margin-bottom:25px;gap:10px}
+.logo-mark{width:40px;height:40px;background:#0056b3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:800;flex-shrink:0}
+.login-form h1{margin-top:0;margin-bottom:7px;font-size:22px;color:#000}
+.login-form h2{margin-bottom:20px;font-size:18px;color:#000}
+.form-group{margin-bottom:10px}
+.form-group label{display:block;margin-bottom:5px;color:#555}
+.input-wrap{position:relative}
+.input-wrap .fa-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#9f9f9f;font-size:13px;pointer-events:none}
+.input-wrap .eye-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;color:#9f9f9f;cursor:pointer;padding:0;font-size:13px;line-height:1}
+.form-group input[type="text"],.form-group input[type="password"]{width:100%;padding:10px 32px 10px 36px;border:1px solid #ccc;border-radius:4px;background:transparent;color:#000;font-size:14px;font-family:inherit}
+.form-group input:focus{outline:none;border-color:#007bff}
+.remember-forgotSection{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;margin-top:4px}
+.remember-me{display:flex;align-items:center;gap:6px}
+.remember-me input[type="checkbox"]{accent-color:#007bff}
+.forgot-password{font-size:14px;color:#007bff}
+.forgot-password:hover{text-decoration:underline}
+.login-button{width:100%;padding:10px;background:#0056b3;border:none;border-radius:4px;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;min-height:42px;transition:background .15s}
+.login-button:hover{background:#114e8f}
+.login-button:disabled{opacity:.7;cursor:not-allowed}
+
+/* popup-message — exact SignInStyles.css */
+.popup-message{position:fixed;top:10px;left:50%;transform:translateX(-50%);background:#28a745;color:#fff;padding:10px 20px;border-radius:4px;font-weight:bold;z-index:9999;box-shadow:0 4px 8px rgba(0,0,0,.2);display:none;white-space:nowrap;font-size:14px}
+
+/* button-spinner */
+.button-spinner{border:3px solid rgba(255,255,255,.3);border-left-color:#fff;border-radius:50%;width:20px;height:20px;animation:spin .8s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ErrorMessage component */
+.err-box{display:none;align-items:center;background:#f8d7da;color:#721c24;padding:10px;border:1px solid #f5c6cb;border-radius:4px;margin-bottom:10px;font-size:14px;font-weight:bold}
+.err-box .err-icon{margin-right:8px;flex-shrink:0}
+
+/* Forgot modal */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;align-items:center;justify-content:center;z-index:1000}
+.modal-bg.open{display:flex}
+.modal-box{background:#fff;border-radius:8px;padding:28px 32px;width:380px;max-width:95vw;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal-box h3{margin:0 0 6px;font-size:18px}
+.modal-box p{font-size:14px;color:#555;margin-bottom:14px}
+.modal-actions{display:flex;gap:10px;margin-top:16px}
+
+@media(max-width:768px){.login-container{grid-template-columns:1fr}.login-illustration{display:none}.login-form{padding:20px}}
+
+/* ── APP SHELL ── exact DashboardStyles.css ───────────────────── */
+#app{display:none;min-height:100vh;background:rgba(242,244,248,1)}
+
+/* Sidebar — navbaside */
+.navbaside{position:fixed;top:0;left:0;height:100vh;width:200px;background:#f8f9fa;z-index:1000;border-right:1px solid #e9ecef;overflow-y:auto}
+.navbar ul li{padding:10px 3rem 10px 1rem;text-align:left}
+.navbar ul li a{color:rgba(33,39,42,1);font-size:16px;font-weight:500;display:block}
+.navbar ul li a:hover{color:#0056b3}
+.selected-clr{background:rgb(202,202,202);border-radius:4px}
+.navbar-brand{display:flex;padding:15px;justify-content:center;align-items:center;gap:10px;border-bottom:1px solid #e9ecef;margin-bottom:4px}
+.navbar-brand .logo-sm{width:40px;height:40px;background:#0056b3;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:800}
+.navbar-brand span{font-size:20px;font-weight:600}
+.submenu{border-left:1px solid grey;display:none;padding-left:0;margin-top:.5rem}
+.submenu.open{display:block}
+.submenu li{padding:4px 0 4px 1rem!important}
+.submenu li a{font-size:14px!important;color:#555!important}
+
+/* Main area */
+.bg-clr-dash{background:rgba(242,244,248,1);margin-left:200px;padding:25px;min-height:100vh}
+
+/* SearchBar */
+.topBarSection{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #dee2e6;margin-bottom:16px;gap:12px}
+.search-container{flex:1}
+.search-button{width:100%;display:flex;align-items:center;padding:6px;background:none;border:none;border-bottom:1px solid #000}
+.search-input{background:none;border:none;font-size:14px;outline:none;flex:1;font-family:inherit}
+.other-section-container{display:flex;align-items:center;gap:12px}
+.lg-btn{background:rgba(255,59,48,1);color:white;padding:.5rem 2rem;font-weight:bold;border-radius:5px;border:none;font-family:inherit}
+.lg-btn:hover{background:rgba(220,38,28,1)}
+.user-box{display:flex;align-items:center;gap:8px;position:relative}
+.user-card{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
+.i-gray{color:gray}
+.dropdown{position:relative}
+.dropdown-btn{background:none;border:none;color:gray;font-size:16px;cursor:pointer;padding:2px 6px}
+.dd-menu{position:absolute;right:0;top:32px;background:#fff;border:1px solid #dee2e6;border-radius:4px;box-shadow:0 4px 12px rgba(0,0,0,.12);min-width:160px;z-index:200;display:none}
+.dd-menu.open{display:block}
+.dd-menu a{display:flex;align-items:center;gap:8px;padding:10px 14px;color:gray;font-size:14px;border-bottom:1px solid #f0f0f0}
+.dd-menu a:last-child{border-bottom:none}
+.dd-menu a:hover{background:#f8f9fa;color:#000}
+
+/* Dashboard styles */
+.fnt-dh{font-size:34px;font-weight:600;color:black;margin-bottom:20px}
+.bx1{background-color:white;padding:.7rem 1rem;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.bx1-cards{background-color:white;box-shadow:0 2px 8px rgba(0,0,0,.1);border-radius:10px}
+.bx-ht{height:115px;display:flex;flex-direction:column;justify-content:space-between}
+.cd-ht{height:340px;overflow:hidden;display:flex;flex-direction:column}
+.pd-crd{padding:1rem}
+.Scrollable-card{overflow-y:auto;flex:1;padding:5px}
+.pink-clr{background:rgba(249,193,193,1);padding:4px 15px;border-radius:25px}
+.grn-clr{background:rgba(83,191,139,1);width:12px;height:12px;border-radius:50%;margin-top:2px}
+.bg-leave{background:rgba(202,202,202,1);padding:1rem;margin:5px;border-radius:3px}
+.fnt-nt1{font-size:14px;font-weight:400}
+.fnt-nt1-clr{color:#697077}
+.fnt-nt2{font-size:24px;font-weight:600}
+.fnt-nt3{font-size:14px;font-weight:400}
+.fnt-cds1{font-size:16px;font-weight:600}
+.fnt-cds2{font-size:12px;font-weight:400}
+.faUserIconStyles{display:flex;justify-content:center;align-items:center;background-color:rgb(220,215,215);width:40px;height:40px;font-weight:bold;border-radius:50%;font-size:16px}
+
+/* Grid helpers (Bootstrap-style) */
+.row{display:flex;flex-wrap:wrap;margin:0 -8px}
+.col-md-3{width:25%;padding:0 8px}
+.col-md-4{width:33.333%;padding:0 8px}
+.col-md-6{width:50%;padding:0 8px}
+.d-flex{display:flex}
+.justify-content-between{justify-content:space-between}
+.justify-content-center{justify-content:center}
+.align-items-center{align-items:center}
+.text-center{text-align:center}
+.mt-3{margin-top:1rem}.mt-4{margin-top:1.5rem}.mt-5{margin-top:3rem}
+.mb-0{margin-bottom:0}.ms-1{margin-left:.25rem}.gap-2{gap:.5rem}
+.pb-5{padding-bottom:3rem}
+@media(max-width:768px){.navbaside{position:relative;width:100%;height:auto}#app{flex-direction:column}.bg-clr-dash{margin-left:0;padding:15px}.col-md-3,.col-md-4,.col-md-6{width:100%;margin-bottom:12px}}
+
+/* API Key styles */
+.sb-bt{background:#007AFF;color:white;border:none;padding:6px 1rem;border-radius:4px;font-family:inherit;font-size:14px;cursor:pointer}
+.sb-bt:hover{background:#0062cc}
+.sb-bt:disabled{opacity:.6;cursor:not-allowed}
+.cncl-bt{background:white;color:#6750A4;border:1px solid #79747E;padding:6px 1rem;border-radius:4px;font-family:inherit;font-size:14px;cursor:pointer}
+.cncl-bt:hover{background:#f8f9fa}
+.form-ctrl{width:100%;padding:.375rem .75rem;border:1px solid #ced4da;border-radius:4px;font-size:14px;font-family:inherit}
+.form-ctrl:focus{outline:none;border-color:#007bff}
+.key-panel{background:#1e293b;border-radius:8px;padding:14px 16px;margin-top:10px}
+.key-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#64748b;margin-bottom:6px}
+.key-val{font-family:'Consolas','Courier New',monospace;font-size:12px;color:#7dd3fc;word-break:break-all;line-height:1.7;user-select:all}
+.key-scopes{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.scope-chip{font-size:10px;padding:2px 8px;border-radius:20px;background:rgba(99,102,241,.2);color:#818cf8;font-family:monospace}
+.key-warning{background:#fef3c7;border:1px solid #f59e0b;border-radius:6px;padding:10px 14px;font-size:13px;color:#92400e;margin-bottom:10px}
+.role-pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.role-pill.admin{background:#e3f2fd;color:#0056b3}
+.role-pill.employee{background:#e8f5e9;color:#28a745}
+.section-div{border:none;border-top:1px solid #e9ecef;margin:16px 0}
+.stub-page{background:white;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.1);padding:2.5rem;text-align:center;margin-bottom:16px}
+.stub-page .stub-icon{font-size:36px;margin-bottom:10px}
+.stub-page h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.stub-page p{font-size:13px;color:#697077}
+</style>
+</head>
+<body>
+
+<!-- POPUP -->
+<div class="popup-message" id="popup"></div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-bg" id="forgot-modal">
+  <div class="modal-box">
+    <h3>Reset Password</h3>
+    <p>Enter your registered company email. We'll send a reset link.</p>
+    <div class="err-box" id="forgot-err"><span class="err-icon">ℹ</span><span id="forgot-err-txt"></span></div>
+    <div class="form-group">
+      <label>Company Email</label>
+      <input type="text" id="reset-email" placeholder="e.g. admin@teksolvent.com" style="width:100%;padding:10px;border:1px solid #ccc;border-radius:4px;font-size:14px;font-family:inherit"/>
+    </div>
+    <div class="modal-actions">
+      <button class="sb-bt" onclick="submitReset()">Send Reset Link</button>
+      <button class="cncl-bt" onclick="closeForgot()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════ LOGIN PAGE ═══════════════════ -->
+<div class="login-container" id="login-page">
+
+  <!-- Left: illustration panel -->
+  <div class="login-illustration" aria-hidden="true">
+    <svg viewBox="0 0 500 380" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <rect width="500" height="380" fill="#f0f2f5"/>
+      <rect x="80" y="200" width="340" height="16" rx="4" fill="#d1d5db"/>
+      <rect x="110" y="216" width="10" height="70" rx="2" fill="#d1d5db"/>
+      <rect x="380" y="216" width="10" height="70" rx="2" fill="#d1d5db"/>
+      <rect x="110" y="70" width="280" height="175" rx="10" fill="#fff" stroke="#e5e7eb" stroke-width="2"/>
+      <rect x="124" y="84" width="252" height="147" rx="4" fill="#eff6ff"/>
+      <rect x="220" y="245" width="60" height="8" rx="3" fill="#e5e7eb"/>
+      <rect x="200" y="253" width="100" height="6" rx="2" fill="#d1d5db"/>
+      <rect x="144" y="100" width="90" height="8" rx="2" fill="#0056b3" opacity=".7"/>
+      <rect x="144" y="116" width="212" height="22" rx="3" fill="#f3f4f6" stroke="#e5e7eb"/>
+      <text x="153" y="132" font-size="9" fill="#9ca3af">Employee ID</text>
+      <rect x="144" y="146" width="212" height="22" rx="3" fill="#f3f4f6" stroke="#e5e7eb"/>
+      <text x="153" y="162" font-size="9" fill="#9ca3af">Password</text>
+      <rect x="144" y="178" width="212" height="22" rx="3" fill="#0056b3"/>
+      <text x="239" y="194" text-anchor="middle" font-size="10" fill="#fff" font-weight="600">Log in</text>
+      <circle cx="390" cy="108" r="34" fill="#0056b3" opacity=".1"/>
+      <rect x="377" y="105" width="26" height="20" rx="5" fill="#0056b3"/>
+      <rect x="382" y="97" width="16" height="14" rx="8" fill="none" stroke="#0056b3" stroke-width="2.5"/>
+      <circle cx="390" cy="115" r="3.5" fill="white"/>
+      <circle cx="60" cy="210" r="24" fill="#dbeafe"/>
+      <circle cx="60" cy="202" r="10" fill="#93c5fd"/>
+      <path d="M38 228 Q60 218 82 228" stroke="#93c5fd" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <circle cx="440" cy="210" r="24" fill="#dcfce7"/>
+      <circle cx="440" cy="202" r="10" fill="#86efac"/>
+      <path d="M418 228 Q440 218 462 228" stroke="#86efac" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <rect x="28" y="235" width="64" height="18" rx="9" fill="#e3f2fd"/>
+      <text x="60" y="248" text-anchor="middle" font-size="8" fill="#0056b3" font-weight="700">ADMIN</text>
+      <rect x="408" y="235" width="64" height="18" rx="9" fill="#e8f5e9"/>
+      <text x="440" y="248" text-anchor="middle" font-size="8" fill="#28a745" font-weight="700">EMPLOYEE</text>
+      <text x="250" y="360" text-anchor="middle" font-size="11" fill="#9ca3af">TekSolvent HRMS — Secure Role-based Login</text>
+    </svg>
+  </div>
+
+  <!-- Right: form panel — exact SignIn.jsx structure -->
+  <div class="login-form">
+    <div class="logo-container">
+      <div class="logo-mark">T</div>
+      <h1>Teksolvent</h1>
+    </div>
+    <h2>Nice to see you again</h2>
+
+    <!-- ErrorMessage component -->
+    <div class="err-box" id="login-err">
+      <span class="err-icon">ℹ</span>
+      <span id="login-err-txt"></span>
+    </div>
+
+    <!-- Employee ID input -->
+    <label for="emp-id">Company Mail or Employee ID</label>
+    <div class="form-group input-wrap">
+      <span class="fa-icon">✉</span>
+      <input type="text" id="emp-id" autocomplete="username"
+        placeholder="Enter your mail or employee ID"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+
+    <!-- Password input -->
+    <label for="pw">Password</label>
+    <div class="form-group input-wrap">
+      <span class="fa-icon">🔒</span>
+      <input type="password" id="pw" autocomplete="current-password"
+        placeholder="Enter your password"
+        onkeydown="if(event.key==='Enter')doLogin()"/>
+      <button class="eye-btn" type="button" onclick="togglePw()" id="eye-btn">👁</button>
+    </div>
+
+    <!-- Remember + Forgot -->
+    <div class="remember-forgotSection">
+      <div class="remember-me">
+        <input type="checkbox" id="remember"/>
+        <label for="remember">Remember me</label>
+      </div>
+      <a class="forgot-password" onclick="openForgot()">Forgot Password</a>
+    </div>
+
+    <!-- Login button -->
+    <button type="button" class="login-button" id="login-btn" onclick="doLogin()">Log in</button>
+
+    <!-- Dev hint — remove before production -->
+    <p style="text-align:center;font-size:12px;color:#697077;margin-top:14px;line-height:1.9">
+      <strong>Seed admin</strong> (only account that exists on first run)<br>
+      <code>ADMIN001</code> / <code>Admin@123</code><br>
+      <span style="font-size:11px">Log in as admin → Admin Panel → create more employees</span>
+    </p>
+  </div>
+
+</div><!-- /login-container -->
+
+<!-- ═══════════════════ APP SHELL ═══════════════════ -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <div class="navbaside">
+    <div class="navbar">
+      <ul>
+        <li style="padding:0">
+          <div class="navbar-brand" style="margin:1rem 0">
+            <div class="logo-sm">T</div>
+            <span>TekSolvent</span>
+          </div>
+        </li>
+        <li id="nav-home" class="selected-clr"><a onclick="showPage('home')">Home</a></li>
+        <li id="nav-leave">
+          <a onclick="toggleSub()">Leave Tracker</a>
+          <ul class="submenu" id="leave-sub">
+            <li><a onclick="toast('Holiday List — after integration')">Holiday List</a></li>
+            <li><a onclick="toast('Leave Type — after integration')">Leave Type</a></li>
+            <li><a onclick="toast('Leave Period — after integration')">Leave Period</a></li>
+          </ul>
+        </li>
+        <li id="nav-attendance"><a onclick="showPage('attendance')">Attendance</a></li>
+        <li id="nav-me"><a onclick="showPage('me')">Me/Self Service</a></li>
+        <li id="nav-assets"><a onclick="showPage('assets')">Assets</a></li>
+        <li id="nav-team"><a onclick="showPage('team')">Team</a></li>
+        <li id="nav-payslip"><a onclick="showPage('payslip')">Payslip</a></li>
+        <li id="nav-report"><a onclick="showPage('report')">Report</a></li>
+        <li id="nav-admin" style="display:none"><a onclick="showPage('admin')">⚙ Admin Panel</a></li>
+        <li id="nav-apikeys"><a onclick="showPage('apikeys')">🔑 API Keys</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="bg-clr-dash">
+
+    <!-- SearchBar -->
+    <div style="margin-bottom:16px">
+      <div class="topBarSection">
+        <div class="search-container">
+          <div class="search-button">
+            <span style="margin-right:8px">🔍</span>
+            <input type="text" placeholder="Search for.." class="search-input"/>
+          </div>
+        </div>
+        <div class="other-section-container">
+          <button class="lg-btn" id="ci-btn" onclick="toggleCI()">Check In ▶</button>
+          <span class="i-gray">🔔</span>
+          <div class="user-box">
+            <div class="user-card">
+              <span class="i-gray">👤</span>
+              &nbsp;<span id="topbar-name" style="font-weight:bold"></span>
+            </div>
+            <div class="dropdown">
+              <button class="dropdown-btn" onclick="toggleDD()">▾</button>
+              <div class="dd-menu" id="dd-menu">
+                <a onclick="showPage('me')">✏️ &nbsp;Edit Profile</a>
+                <a onclick="showPage('apikeys')">🔑 &nbsp;API Keys</a>
+                <a onclick="doLogout()">🚪 &nbsp;Logout</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="fnt-dh" id="page-title">Dashboard</h2>
+
+    <!-- ── HOME ── -->
+    <div id="page-home">
+      <div class="row mt-4">
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="bx-ht bx1">
+            <div class="d-flex justify-content-between"><p style="font-size:14px;font-weight:500">On Leave Today</p><p class="fnt-nt1 fnt-nt1-clr">0</p></div>
+            <div class="d-flex justify-content-center align-items-center"><p class="text-center fnt-nt3 fnt-nt1-clr">No employees on leave today.</p></div>
+          </div>
+        </div>
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="bx-ht bx1">
+            <div class="d-flex justify-content-between"><p style="font-size:14px;font-weight:500">Average Attendance</p><p class="fnt-nt1 fnt-nt1-clr">W</p></div>
+            <div class="d-flex justify-content-between align-items-center"><p class="fnt-nt2 mb-0">97.5%</p><p class="mb-0"><span class="fnt-nt3 pink-clr">−156 Hrs</span></p></div>
+          </div>
+        </div>
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="bx-ht bx1">
+            <div class="d-flex justify-content-between"><p style="font-size:14px;font-weight:500">Birthdays</p><p class="fnt-nt1 fnt-nt1-clr" id="birth-month"></p></div>
+            <div class="d-flex justify-content-center align-items-center" style="flex:1"><p class="fnt-nt3 fnt-nt1-clr">No birthdays this month</p></div>
+          </div>
+        </div>
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="bx-ht bx1 d-flex justify-content-center align-items-center">
+            <div class="text-center"><p style="font-size:26px">➕</p><p style="font-size:12px" class="fnt-nt1-clr">Quick Action</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="row mt-5 pb-5">
+        <div class="col-md-4" style="margin-bottom:20px">
+          <div class="cd-ht bx1">
+            <div class="d-flex justify-content-between"><p class="fnt-cds1">Attendance</p><div class="d-flex align-items-center gap-2"><div class="grn-clr"></div><p class="fnt-cds2 fnt-nt1-clr ms-1">Logged In</p></div></div>
+            <div class="text-center" style="margin-top:12px">
+              <p style="font-size:28px;font-weight:700;background:rgba(104,104,104,1);color:white;padding:.3rem 1rem;border-radius:4px;display:inline-block" id="time-left">-- : --</p>
+              <p style="font-size:13px;margin-top:6px" class="fnt-nt1-clr" id="dash-date"></p>
+              <div class="d-flex align-items-center justify-content-center" style="margin-top:12px;gap:8px">
+                <span style="font-size:12px" class="fnt-nt1-clr">09:30</span>
+                <div style="flex:1;height:10px;background:#e5e7eb;border-radius:5px;max-width:110px"><div style="width:45%;height:100%;background:rgba(83,191,139,1);border-radius:5px"></div></div>
+                <span style="font-size:12px" class="fnt-nt1-clr">02:02 Hrs</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:12px;margin-top:14px;padding:0 8px" class="fnt-nt1-clr"><span>09:30</span><span>General</span><span>06:30 PM</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4" style="margin-bottom:20px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd"><p class="fnt-cds1">Leave Request</p><p class="fnt-cds2 fnt-nt1-clr">2 Pending</p></div>
+            <div class="Scrollable-card">
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Casual leave</p><p style="font-size:12px">30 June 2024</p></div>
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Earned leave</p><p style="font-size:12px">30 June 2024</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4" style="margin-bottom:20px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd"><p class="fnt-cds1">Announcements</p><p class="fnt-cds2 fnt-nt1-clr">1 new</p></div>
+            <div class="Scrollable-card"><div class="bg-leave"><p style="font-weight:600;margin-bottom:4px">Health Checkup Camp</p><p style="font-size:11px" class="fnt-nt1-clr">All employees are requested to attend the health checkup camp on 28th June 2026.</p></div></div>
+          </div>
+        </div>
+        <div class="col-md-4 mt-5" style="margin-bottom:20px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd"><p class="fnt-cds1">Upcoming Holidays</p><p class="fnt-cds2 fnt-nt1-clr">2</p></div>
+            <div class="Scrollable-card">
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Independence Day</p><p style="font-size:12px">15 Aug — Monday</p></div>
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Janmashtami</p><p style="font-size:12px">24 Aug — Monday</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mt-5" style="margin-bottom:20px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd"><p class="fnt-cds1">My Leave Requests</p><p class="fnt-cds2 fnt-nt1-clr" id="leave-month"></p></div>
+            <div class="Scrollable-card"><p style="font-size:13px;padding:.5rem" class="fnt-nt1-clr">No leave requests yet.</p></div>
+          </div>
+        </div>
+        <div class="col-md-4 mt-5" style="margin-bottom:20px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd"><p class="fnt-cds1">Validate Attendance</p><p class="fnt-cds2 fnt-nt1-clr">2 Pending</p></div>
+            <div class="Scrollable-card">
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Pavan</p><p style="font-size:12px">Full Stack Developer</p></div>
+              <div class="bg-leave"><p style="font-weight:600;margin-bottom:2px">Theju</p><p style="font-size:12px">Front End Developer</p></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /page-home -->
+
+    <!-- ── ME / SELF SERVICE ── -->
+    <div id="page-me" style="display:none">
+      <div style="background:#9d9d9d;color:white;padding:1rem;border-radius:4px;display:flex;align-items:center;gap:16px;margin-bottom:16px">
+        <div class="faUserIconStyles" style="background:rgba(255,255,255,.25);color:white;font-size:20px" id="p-avatar">A</div>
+        <div><p style="font-weight:600;font-size:14px" id="p-name"></p><p style="font-size:12px;opacity:.85" id="p-empid"></p></div>
+        <div style="margin-left:20px"><p style="font-weight:600;font-size:14px" id="p-role"></p><p style="font-size:12px;opacity:.85" id="p-email"></p></div>
+      </div>
+      <div class="row">
+        <div class="col-md-4" style="margin-bottom:16px">
+          <div class="bx1" style="padding:0">
+            <p style="font-weight:600;font-size:14px;padding:1rem;border-bottom:1px solid #e9ecef;margin:0">Work Info</p>
+            <div style="padding:1rem;font-size:13px">
+              <div class="d-flex justify-content-between" style="margin-bottom:8px"><span class="fnt-nt1-clr">Role</span><span id="wi-role" style="font-weight:500"></span></div>
+              <div class="d-flex justify-content-between" style="margin-bottom:8px"><span class="fnt-nt1-clr">Employee ID</span><span id="wi-id" style="font-weight:500"></span></div>
+              <div class="d-flex justify-content-between"><span class="fnt-nt1-clr">Email</span><span id="wi-email" style="font-weight:500;font-size:11px"></span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4" style="margin-bottom:16px">
+          <div class="bx1" style="padding:0">
+            <p style="font-weight:600;font-size:14px;padding:1rem;border-bottom:1px solid #e9ecef;margin:0">Leave Balance</p>
+            <div style="padding:1rem;font-size:13px">
+              <div class="d-flex justify-content-between" style="margin-bottom:8px"><span class="fnt-nt1-clr">Casual Leave</span><span style="color:#28a745;font-weight:600">12</span></div>
+              <div class="d-flex justify-content-between" style="margin-bottom:8px"><span class="fnt-nt1-clr">Sick Leave</span><span style="color:#28a745;font-weight:600">6</span></div>
+              <div class="d-flex justify-content-between"><span class="fnt-nt1-clr">Earned Leave</span><span style="color:#28a745;font-weight:600">18</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ADMIN PANEL ── -->
+    <div id="page-admin" style="display:none">
+      <div class="bx1" style="border-left:4px solid #0056b3;margin-bottom:16px">
+        <p style="font-weight:600;font-size:15px;color:#0056b3;margin-bottom:4px">Admin Panel</p>
+        <p style="font-size:13px" class="fnt-nt1-clr">Create employee logins below — they can sign in immediately, no server restart needed.</p>
+      </div>
+
+      <!-- Create Employee form — this is what makes auth dynamic -->
+      <div class="bx1" style="margin-bottom:16px">
+        <p style="font-weight:600;font-size:14px;margin-bottom:12px">Create Employee Login</p>
+        <div class="err-box" id="create-err" style="margin-bottom:10px"><span class="err-icon">ℹ</span><span id="create-err-txt"></span></div>
+        <div class="row">
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">Employee ID *</label>
+            <input class="form-ctrl" id="c-empid" placeholder="e.g. EMP002"/>
+          </div>
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">Role *</label>
+            <select class="form-ctrl" id="c-role">
+              <option value="EMPLOYEE">EMPLOYEE</option>
+              <option value="MANAGER">MANAGER</option>
+              <option value="HR">HR</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">First Name</label>
+            <input class="form-ctrl" id="c-fname" placeholder="e.g. Priya"/>
+          </div>
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">Last Name</label>
+            <input class="form-ctrl" id="c-lname" placeholder="e.g. Sharma"/>
+          </div>
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">Email *</label>
+            <input class="form-ctrl" id="c-email" placeholder="e.g. priya@teksolvent.com"/>
+          </div>
+          <div class="col-md-6" style="margin-bottom:12px">
+            <label style="display:block;margin-bottom:5px;font-size:13px">Temporary Password *</label>
+            <input class="form-ctrl" id="c-pw" type="password" placeholder="Min 6 characters"/>
+          </div>
+        </div>
+        <button class="sb-bt" id="create-btn" onclick="createEmployee()">Create Employee</button>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6" style="margin-bottom:16px">
+          <div class="cd-ht bx1-cards">
+            <div class="d-flex justify-content-between pd-crd">
+              <p class="fnt-cds1">All Employees (live)</p>
+              <button class="cncl-bt" style="font-size:11px;padding:2px 8px" onclick="loadEmployeeList()">↻ Refresh</button>
+            </div>
+            <div class="Scrollable-card" id="employee-list">
+              <p style="font-size:13px;padding:.5rem" class="fnt-nt1-clr">Loading…</p>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="cd-ht bx1-cards">
+            <div class="pd-crd"><p class="fnt-cds1">Roles</p></div>
+            <div style="padding:1rem;font-size:13px">
+              <div class="bg-leave" style="margin-bottom:6px"><span class="role-pill admin">ADMIN</span> <span style="font-size:12px;margin-left:8px" class="fnt-nt1-clr">Full access</span></div>
+              <div class="bg-leave" style="margin-bottom:6px"><span class="role-pill employee">EMPLOYEE</span> <span style="font-size:12px;margin-left:8px" class="fnt-nt1-clr">Self-service</span></div>
+              <div class="bg-leave" style="margin-bottom:6px"><span class="role-pill" style="background:#fff3e0;color:#f57c00">MANAGER</span> <span style="font-size:12px;margin-left:8px" class="fnt-nt1-clr">Team approvals</span></div>
+              <div class="bg-leave"><span class="role-pill" style="background:#f3e5f5;color:#7b1fa2">HR</span> <span style="font-size:12px;margin-left:8px" class="fnt-nt1-clr">HR operations</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3" style="margin-bottom:16px">
+          <div class="cd-ht bx1-cards">
+            <div class="pd-crd"><p class="fnt-cds1">Active API Keys</p></div>
+            <div style="padding:1rem;font-size:13px">
+              <div class="d-flex justify-content-between" style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #f0f0f0"><span class="fnt-nt1-clr">Total keys</span><span id="admin-key-count" style="font-weight:600">0</span></div>
+              <p style="font-size:12px" class="fnt-nt1-clr">Go to API Keys section to generate and manage keys.</p>
+              <button class="sb-bt" style="margin-top:12px;font-size:12px;padding:4px 12px" onclick="showPage('apikeys')">Manage Keys →</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── API KEYS ── -->
+    <div id="page-apikeys" style="display:none">
+      <div class="bx1">
+        <p style="font-weight:600;font-size:15px;margin-bottom:4px">API Key Management</p>
+        <p style="font-size:13px;margin-bottom:16px" class="fnt-nt1-clr">Generate scoped API keys tied to your role. Each key is shown <strong>once</strong> — copy it immediately.</p>
+        <div style="border:1px solid #e9ecef;border-radius:6px;padding:16px;margin-bottom:20px;background:#fafbfc">
+          <p style="font-weight:600;font-size:14px;margin-bottom:12px">Generate New Key</p>
+          <div class="err-box" id="key-err" style="margin-bottom:10px"><span class="err-icon">ℹ</span><span id="key-err-txt"></span></div>
+          <div class="row">
+            <div class="col-md-6" style="margin-bottom:12px">
+              <label style="display:block;margin-bottom:5px;font-size:13px">Key Name *</label>
+              <input class="form-ctrl" id="key-name" placeholder="e.g. Mobile App, Dashboard"/>
+            </div>
+            <div class="col-md-6" style="margin-bottom:12px">
+              <label style="display:block;margin-bottom:5px;font-size:13px">Role (auto-detected)</label>
+              <input class="form-ctrl" id="key-role-disp" readonly style="background:#f8f9fa;color:#697077"/>
+            </div>
+          </div>
+          <label style="display:block;margin-bottom:8px;font-size:13px">Scopes — select what this key can access</label>
+          <div id="scope-list" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:14px"></div>
+          <div style="display:flex;gap:8px">
+            <button class="sb-bt" id="gen-btn" onclick="generateKey()">Generate Key</button>
+            <button class="cncl-bt" onclick="clearKeyForm()">Clear</button>
+          </div>
+        </div>
+        <div id="key-reveal" style="display:none;margin-bottom:20px">
+          <div class="key-warning">⚠️ &nbsp;<strong>Copy this key now.</strong> It will NOT be shown again.</div>
+          <div class="key-panel">
+            <div class="key-label">Your New API Key</div>
+            <div class="key-val" id="new-key-txt"></div>
+            <div class="key-scopes" id="new-key-scopes"></div>
+          </div>
+          <button class="sb-bt" style="margin-top:10px" onclick="copyKey()">📋 Copy to Clipboard</button>
+        </div>
+        <hr class="section-div"/>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <p style="font-weight:600;font-size:14px">Your Keys</p>
+          <button class="cncl-bt" style="font-size:12px;padding:3px 10px" onclick="loadKeys()">↻ Refresh</button>
+        </div>
+        <div id="keys-list"><p style="font-size:13px" class="fnt-nt1-clr">No keys yet. Generate one above.</p></div>
+      </div>
+    </div>
+
+    <!-- ── STUB PAGES ── -->
+    <div id="page-attendance" style="display:none"><div class="stub-page"><div class="stub-icon">🕐</div><h3>Attendance</h3><p>Connects to <code>/api/employee/attendance</code> after backend integration.</p></div></div>
+    <div id="page-assets" style="display:none"><div class="stub-page"><div class="stub-icon">📦</div><h3>Assets</h3><p>Mirrors <code>/admin/allassetlist</code> — available after integration.</p></div></div>
+    <div id="page-team" style="display:none"><div class="stub-page"><div class="stub-icon">👥</div><h3>Team</h3><p>Connects to <code>/api/employee/employeeList</code> after integration.</p></div></div>
+    <div id="page-payslip" style="display:none"><div class="stub-page"><div class="stub-icon">💰</div><h3>Payslip</h3><p>Connects to payroll module after integration.</p></div></div>
+    <div id="page-report" style="display:none"><div class="stub-page"><div class="stub-icon">📈</div><h3>Reports</h3><p>Connects to reporting APIs after integration.</p></div></div>
+
+  </div><!-- /bg-clr-dash -->
+</div><!-- /app -->
+
+<script>
+"use strict";
+
+// ── CONFIG ────────────────────────────────────────────────────
+const API_BASE = "http://localhost:3443/api";
+const API      = {
+  login:        API_BASE + "/auth/login",
+  logout:       API_BASE + "/auth/logout",
+  resetPw:      API_BASE + "/auth/resetPassword",
+  genKey:       API_BASE + "/apikeys/generate",
+  listKeys:     API_BASE + "/apikeys",
+  revoke:       API_BASE + "/apikeys/revoke",
+  createEmp:    API_BASE + "/admin/employee/create",
+  employeeList: API_BASE + "/admin/employee/list",
+};
+
+// Auth is dynamic now — there is no hardcoded user list here.
+// Every login/create-employee call goes to server.js, which reads
+// and writes db.json on disk. Start server.js before logging in:
+//   cd hrms-login-test && npm install && node server.js
+
+const ROLE_SCOPES = {
+  ADMIN:    ["read:all","write:all","delete:employees","read:payroll","manage:apikeys"],
+  EMPLOYEE: ["read:self","apply:leave","read:payslip","read:assets"],
+  MANAGER:  ["read:team","approve:leave","read:attendance"],
+  HR:       ["read:all","write:employees","read:payroll"],
+};
+
+// ── SESSION ───────────────────────────────────────────────────
+// Do NOT store sensitive tokens in localStorage/sessionStorage in production.
+// Prefer HttpOnly secure cookies (server sets them). The client keeps only
+// a minimal session object in sessionStorage (no tokens or credentials).
+let S = null;
+try { S = JSON.parse(sessionStorage.getItem("hrms_s")); } catch {}
+
+// ── FETCH HELPER ──────────────────────────────────────────────
+async function api(url, method, body) {
+  try {
+    const headers = { "Content-Type": "application/json" };
+    const token = sessionStorage.getItem("accessToken");
+    if (token) headers["Authorization"] = `Bearer ${token}`;
+
+    const r = await fetch(url, {
+      method: method || "GET",
+      credentials: "include",
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const d = await r.json();
+    return r.ok ? d : { success:false, message: d.message || "Error" };
+  } catch {
+    return { success:false, message: "OFFLINE", offline: true };
+  }
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────
+function popup(msg, color) {
+  const el = document.getElementById("popup");
+  el.textContent = msg;
+  el.style.background = color || "#28a745";
+  el.style.display = "block";
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.style.display = "none", 3000);
+}
+function toast(msg) { popup(msg, "#0056b3"); }
+
+function showErr(boxId, txtId, msg) {
+  const b = document.getElementById(boxId);
+  b.style.display = msg ? "flex" : "none";
+  if (msg) document.getElementById(txtId).textContent = msg;
+}
+
+function spin(btnId, on) {
+  const b = document.getElementById(btnId);
+  if (!b) return;
+  if (on) { b._h = b.innerHTML; b.innerHTML = '<span class="button-spinner"></span>'; b.disabled = true; }
+  else    { b.innerHTML = b._h || "Submit"; b.disabled = false; }
+}
+
+// ── LOGIN  (dynamic — always checks the real server / db.json) ─
+async function doLogin() {
+  const id = document.getElementById("emp-id").value.trim();
+  const pw = document.getElementById("pw").value;
+  showErr("login-err","login-err-txt","");
+
+  if (!id || !pw) { showErr("login-err","login-err-txt","Employee ID or password cannot be empty"); return; }
+
+  spin("login-btn", true);
+  const res = await api(API.login, "POST", { employeeId: id, password: pw });
+  spin("login-btn", false);
+
+  if (res.offline) {
+    showErr("login-err","login-err-txt",
+      "Cannot reach the backend at " + API_BASE + ". Run: node server.js");
+    return;
+  }
+  if (!res.success) {
+    showErr("login-err","login-err-txt", res.message || "Incorrect Employee ID or Password, please try again");
+    return;
+  }
+
+  const data = res.data;
+  S = { empId: data.empId, email: data.email, role: data.role,
+        firstName: data.first_name || data.empId, lastName: data.last_name || "" };
+  if (data.accessToken) sessionStorage.setItem("accessToken", data.accessToken);
+  if (data.refreshToken) sessionStorage.setItem("refreshToken", data.refreshToken);
+  sessionStorage.setItem("hrms_s", JSON.stringify(S));
+  sessionStorage.setItem("isAuthenticated", "true");
+
+  popup("Login successful! Redirecting…");
+  setTimeout(() => {
+    document.getElementById("login-page").style.display = "none";
+    launchApp();
+  }, 500);
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────
+async function doLogout() {
+  await api(API.logout, "GET");
+  S = null;
+  sessionStorage.clear();
+  stopSessionMonitor();
+  document.getElementById("app").style.display = "none";
+  document.getElementById("login-page").style.display = "";
+  document.getElementById("emp-id").value = "";
+  document.getElementById("pw").value = "";
+  showErr("login-err","login-err-txt","");
+  popup("Logged out successfully");
+}
+
+
+// ── FORGOT PASSWORD ───────────────────────────────────────────
+function openForgot()  { document.getElementById("forgot-modal").classList.add("open"); }
+function closeForgot() { document.getElementById("forgot-modal").classList.remove("open"); showErr("forgot-err","forgot-err-txt",""); }
+
+async function submitReset() {
+  const email = document.getElementById("reset-email").value.trim();
+  showErr("forgot-err","forgot-err-txt","");
+  if (!email) { showErr("forgot-err","forgot-err-txt","Email is required"); return; }
+
+  const res = await api(API.resetPw, "POST", { emailId: email });
+  if (res.offline) { showErr("forgot-err","forgot-err-txt","Backend not running. Start server.js first."); return; }
+  if (res.success) { closeForgot(); popup("Reset link sent to " + email); }
+  else showErr("forgot-err","forgot-err-txt", res.message || "Email not found");
+}
+
+
+// ── PASSWORD TOGGLE ───────────────────────────────────────────
+function togglePw() {
+  const inp = document.getElementById("pw"), btn = document.getElementById("eye-btn");
+  inp.type = inp.type === "password" ? "text" : "password";
+  btn.textContent = inp.type === "password" ? "👁" : "🙈";
+}
+
+// ── SUBMENU ───────────────────────────────────────────────────
+function toggleSub() { document.getElementById("leave-sub").classList.toggle("open"); }
+
+// ── DROPDOWN ─────────────────────────────────────────────────
+function toggleDD() { document.getElementById("dd-menu").classList.toggle("open"); }
+document.addEventListener("click", e => {
+  if (!e.target.closest(".dropdown")) document.getElementById("dd-menu")?.classList.remove("open");
+});
+
+// ── CHECK-IN ─────────────────────────────────────────────────
+let _ci=false,_cit=0,_ciI;
+function toggleCI() {
+  const btn = document.getElementById("ci-btn");
+  _ci = !_ci;
+  if (_ci) { _ciI = setInterval(() => { _cit++; btn.textContent = `⏸ ${String(Math.floor(_cit/60)).padStart(2,"0")}:${String(_cit%60).padStart(2,"0")}`; },1000); }
+  else      { clearInterval(_ciI); btn.textContent = "Check In ▶"; }
+}
+
+// ── LAUNCH APP ────────────────────────────────────────────────
+function launchApp() {
+  const name = (S.firstName + " " + S.lastName).trim() || S.empId;
+  document.getElementById("topbar-name").textContent = name;
+  document.getElementById("p-avatar").textContent    = name[0].toUpperCase();
+  document.getElementById("p-name").textContent      = name;
+  document.getElementById("p-empid").textContent     = S.empId;
+  document.getElementById("p-role").textContent      = S.role;
+  document.getElementById("p-email").textContent     = S.email;
+  document.getElementById("wi-role").textContent     = S.role;
+  document.getElementById("wi-id").textContent       = S.empId;
+  document.getElementById("wi-email").textContent    = S.email;
+  const mon = new Date().toLocaleString("en-GB",{month:"long"});
+  document.getElementById("birth-month").textContent = mon;
+  document.getElementById("leave-month").textContent = mon;
+  // Admin nav
+  document.getElementById("nav-admin").style.display = S.role === "ADMIN" ? "block" : "none";
+  // API key scopes
+  buildScopes(S.role);
+  document.getElementById("key-role-disp").value = S.role;
+  // Clock
+  startClock();
+  document.getElementById("app").style.display = "block";
+  showPage("home");
+  startSessionMonitor();
+}
+function startClock() {
+  function tick() {
+    const now = new Date(), eod = new Date(); eod.setHours(18,30,0,0);
+    const diff = eod - now;
+    const el = document.getElementById("time-left"), dd = document.getElementById("dash-date");
+    if (el) el.textContent = diff<=0 ? "00:00" : `${String(Math.floor(diff/3600000)).padStart(2,"0")}:${String(Math.floor((diff%3600000)/60000)).padStart(2,"0")} Hrs`;
+    if (dd) dd.textContent = now.toLocaleDateString("en-GB",{day:"2-digit",month:"long",year:"numeric"});
+  }
+  tick(); setInterval(tick, 1000);
+}
+
+// ── SESSION MONITOR ──────────────────────────────────────────
+let _sessionMonitorId = null;
+async function checkSession() {
+  try {
+    const res = await api(API_BASE + "/auth/me", "GET");
+    if (!res || !res.success) {
+      // session invalid or expired
+      doLogout();
+      return;
+    }
+    // server returns expiry (exp) in UNIX seconds
+    const exp = res.data?.exp;
+    if (exp) {
+      const msLeft = (exp * 1000) - Date.now();
+      if (msLeft <= 0) { doLogout(); return; }
+      // schedule a final logout at expiry
+      clearTimeout(_sessionMonitorId);
+      _sessionMonitorId = setTimeout(() => doLogout(), msLeft + 500);
+    }
+  } catch (e) { doLogout(); }
+}
+
+function startSessionMonitor() {
+  clearInterval(_sessionMonitorId);
+  checkSession();
+  // poll every 60 seconds for session health
+  _sessionMonitorId = setInterval(checkSession, 60 * 1000);
+}
+
+function stopSessionMonitor() {
+  clearInterval(_sessionMonitorId);
+  _sessionMonitorId = null;
+}
+
+// ── PAGE NAVIGATION ───────────────────────────────────────────
+const PAGES = ["home","me","admin","apikeys","attendance","assets","team","payslip","report"];
+const TITLES = { home:"Dashboard",me:"Me / Self Service",admin:"Admin Panel",apikeys:"API Keys",attendance:"Attendance",assets:"Assets",team:"Team",payslip:"Payslip",report:"Report" };
+function showPage(name) {
+  PAGES.forEach(p => {
+    const pg = document.getElementById("page-"+p), nv = document.getElementById("nav-"+p);
+    if (pg) pg.style.display = p===name ? "block" : "none";
+    if (nv) nv.className = p===name ? "selected-clr" : "";
+  });
+  document.getElementById("page-title").textContent = TITLES[name] || name;
+  if (name==="apikeys") loadKeys();
+  if (name==="admin")   loadEmployeeList();
+}
+
+// ── API KEYS ──────────────────────────────────────────────────
+function buildScopes(role) {
+  const scopes = ROLE_SCOPES[role] || [];
+  document.getElementById("scope-list").innerHTML = scopes.map(s =>
+    `<label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">
+       <input type="checkbox" value="${s}" class="sc" style="accent-color:#007AFF"/>
+       <code style="font-size:11px;background:#f3f4f6;padding:2px 6px;border-radius:4px">${s}</code>
+     </label>`).join("");
+}
+
+async function generateKey() {
+  const name   = document.getElementById("key-name").value.trim();
+  const scopes = [...document.querySelectorAll(".sc:checked")].map(c=>c.value);
+  showErr("key-err","key-err-txt","");
+  if (!name)         { showErr("key-err","key-err-txt","Key name is required"); return; }
+  if (!scopes.length){ showErr("key-err","key-err-txt","Select at least one scope"); return; }
+
+  spin("gen-btn", true);
+  const res = await api(API.genKey, "POST", { name, scopes });
+  spin("gen-btn", false);
+
+  if (res.offline)    { showErr("key-err","key-err-txt","Backend not running. Start server.js first."); return; }
+  if (!res.success)   { showErr("key-err","key-err-txt", res.message || "Failed to generate key"); return; }
+
+  document.getElementById("new-key-txt").textContent  = res.data.apiKey;
+  document.getElementById("new-key-scopes").innerHTML  = res.data.scopes.map(s=>`<span class="scope-chip">${s}</span>`).join("");
+  document.getElementById("key-reveal").style.display  = "block";
+  document.getElementById("key-reveal").scrollIntoView({ behavior:"smooth", block:"nearest" });
+  popup("API key generated — copy it now!");
+  clearKeyForm(false);
+  loadKeys();
+}
+
+function clearKeyForm(hideReveal=true) {
+  document.getElementById("key-name").value = "";
+  document.querySelectorAll(".sc").forEach(c=>c.checked=false);
+  showErr("key-err","key-err-txt","");
+  if (hideReveal) document.getElementById("key-reveal").style.display = "none";
+}
+
+function copyKey() {
+  const val = document.getElementById("new-key-txt").textContent;
+  navigator.clipboard?.writeText(val).then(()=>popup("Copied to clipboard!")).catch(()=>{ const t=document.createElement("textarea");t.value=val;document.body.appendChild(t);t.select();document.execCommand("copy");document.body.removeChild(t);popup("Copied!"); });
+}
+
+async function loadKeys() {
+  const el = document.getElementById("keys-list");
+  el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">Loading…</p>`;
+  const res = await api(API.listKeys, "GET");
+  if (res.offline)  { el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">Backend not running. Start server.js first.</p>`; return; }
+  if (!res.success) { el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">${res.message||"Failed to load keys"}</p>`; return; }
+
+  const keys = res.data;
+  const admEl = document.getElementById("admin-key-count");
+  if (admEl) admEl.textContent = keys.filter(k=>!k.revoked).length;
+
+  if (!keys.length) { el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">No keys yet. Generate one above.</p>`; return; }
+  el.innerHTML = keys.map(k=>`
+    <div style="border:1px solid #e9ecef;border-radius:6px;padding:12px;margin-bottom:10px;background:${k.revoked?"#f8f9fa":"#fff"}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span style="font-weight:600;font-size:14px">${k.name}</span>
+          <span class="role-pill ${k.role==="ADMIN"?"admin":"employee"}">${k.role}</span>
+          ${k.revoked?`<span style="font-size:11px;background:#ffebee;color:#c62828;padding:2px 8px;border-radius:10px">REVOKED</span>`:""}
+        </div>
+        ${!k.revoked?`<button class="cncl-bt" style="font-size:12px;padding:3px 10px" onclick="revokeKey('${k.keyPreview}')">Revoke</button>`:""}
+      </div>
+      <div class="key-panel" style="padding:10px 14px">
+        <div class="key-label">Key (masked)</div>
+        <div class="key-val">${k.keyPreview}</div>
+        <div class="key-scopes">${(k.scopes||[]).map(s=>`<span class="scope-chip">${s}</span>`).join("")}</div>
+      </div>
+      <p style="font-size:11px;margin-top:8px" class="fnt-nt1-clr">Created: ${new Date(k.createdAt).toLocaleString("en-GB")}</p>
+    </div>`).join("");
+}
+
+async function revokeKey(preview) {
+  if (!confirm("Revoke this API key? This cannot be undone.")) return;
+  const res = await api(API.revoke, "DELETE", { keyPreview: preview });
+  if (res.offline)     { popup("Backend not running.", "#dc3545"); return; }
+  if (!res.success)    { popup(res.message || "Failed to revoke", "#dc3545"); return; }
+  popup("Key revoked"); loadKeys();
+}
+
+// ── CREATE EMPLOYEE  (admin only — this is what grows the user list) ─
+async function createEmployee() {
+  const empId    = document.getElementById("c-empid").value.trim();
+  const role     = document.getElementById("c-role").value;
+  const fname    = document.getElementById("c-fname").value.trim();
+  const lname    = document.getElementById("c-lname").value.trim();
+  const email    = document.getElementById("c-email").value.trim();
+  const password = document.getElementById("c-pw").value;
+
+  showErr("create-err","create-err-txt","");
+  if (!empId || !email || !password) {
+    showErr("create-err","create-err-txt","Employee ID, email and password are required");
+    return;
+  }
+  if (password.length < 6) {
+    showErr("create-err","create-err-txt","Password must be at least 6 characters");
+    return;
+  }
+
+  spin("create-btn", true);
+  const res = await api(API.createEmp, "POST", {
+    empId, email, password, role, firstName: fname, lastName: lname,
+  });
+  spin("create-btn", false);
+
+  if (res.offline)  { showErr("create-err","create-err-txt","Backend not running. Start server.js first."); return; }
+  if (!res.success) { showErr("create-err","create-err-txt", res.message || "Failed to create employee"); return; }
+
+  popup(`Employee ${empId} created — they can log in immediately with the password you set`);
+  document.getElementById("c-empid").value = "";
+  document.getElementById("c-fname").value = "";
+  document.getElementById("c-lname").value = "";
+  document.getElementById("c-email").value = "";
+  document.getElementById("c-pw").value    = "";
+  loadEmployeeList();
+}
+
+async function loadEmployeeList() {
+  const el = document.getElementById("employee-list");
+  if (!el) return;
+  el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">Loading…</p>`;
+  const res = await api(API.employeeList, "GET");
+  if (res.offline)  { el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">Backend not running. Start server.js first.</p>`; return; }
+  if (!res.success) { el.innerHTML = `<p style="font-size:13px" class="fnt-nt1-clr">${res.message||"Failed to load employees"}</p>`; return; }
+
+  const list = res.data;
+  el.innerHTML = list.map(e => {
+    const name = (e.firstName + " " + e.lastName).trim() || e.empId;
+    const initial = name[0].toUpperCase();
+    return `<div class="bg-leave" style="display:flex;align-items:center;gap:10px">
+      <div class="faUserIconStyles" style="width:32px;height:32px;font-size:12px">${initial}</div>
+      <div style="flex:1">
+        <p style="font-weight:600;margin-bottom:0;font-size:13px">${name}</p>
+        <p style="font-size:11px" class="fnt-nt1-clr">${e.empId} · ${e.role} · ${e.isLoggedIn?"online":"offline"}</p>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+
+// ── AUTO RESTORE SESSION ──────────────────────────────────────
+if (S && sessionStorage.getItem("isAuthenticated")==="true") {
+  document.getElementById("login-page").style.display = "none";
+  launchApp();
+}
+</script>
+</body>
+</html>
